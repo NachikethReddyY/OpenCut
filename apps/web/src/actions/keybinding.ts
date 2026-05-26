@@ -38,6 +38,20 @@ export type SingleCharacterShortcutKey = `${Key}`;
 
 export type ShortcutKey = ModifierBasedShortcutKey | SingleCharacterShortcutKey;
 
+export function isShortcutKey(value: string): value is ShortcutKey {
+	if (isKey(value)) return true;
+	const parts = value.split("+");
+	if (parts.length < 2) return false;
+	const modifierParts = parts.slice(0, -1).join("+");
+	const keyPart = parts[parts.length - 1];
+	const validModifiers: ModifierKeys[] = [
+		"ctrl", "alt", "shift",
+		"ctrl+shift", "alt+shift", "ctrl+alt",
+		"ctrl+alt+shift",
+	];
+	return validModifiers.includes(modifierParts as ModifierKeys) && isKey(keyPart);
+}
+
 export type KeybindingConfig = {
 	[key in ShortcutKey]?: TActionWithOptionalArgs;
 };
